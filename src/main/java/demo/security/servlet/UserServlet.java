@@ -2,14 +2,12 @@ package demo.security.servlet;
 
 import demo.security.util.DBUtils;
 import demo.security.util.SessionHeader;
-import org.apache.commons.codec.binary.Base64;
+import demo.security.util.SessionStore;
 
 import javax.servlet.*;
 import javax.servlet.http.*;
 import javax.servlet.annotation.*;
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.io.ObjectInputStream;
 import java.io.PrintWriter;
 import java.util.List;
 
@@ -34,23 +32,20 @@ public class UserServlet extends HttpServlet {
     }
 
     private SessionHeader getSessionHeader(HttpServletRequest request) {
-        String sessionAuth = request.getHeader("Session-Auth");
-        if (sessionAuth != null) {
-            try {
-                byte[] decoded = Base64.decodeBase64(sessionAuth);
-                ObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(decoded));
-                return (SessionHeader) in.readObject();
-            } catch (Exception e) {
-                return null;
-            }
-        }
-        return null;
+        // The Session-Auth header is treated as an opaque session id. The
+        // actual identity (if any) is resolved server-side against the
+        // SessionStore; a client can never supply or forge a username here.
+        String sessionId = request.getHeader("Session-Auth");
+        return SessionStore.getDefault().validate(sessionId);
     }
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         SessionHeader sessionHeader = getSessionHeader(request);
-        if (sessionHeader == null) return;
+        if (sessionHeader == null) {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            return;
+        }
         String user = sessionHeader.getUsername();
         try {
             DBUtils db = new DBUtils();
