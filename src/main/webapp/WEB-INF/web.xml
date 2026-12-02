@@ -4,4 +4,59 @@
 
 <web-app>
     <display-name>Archetype Created Web Application</display-name>
+
+    <!--
+        Access control: this container must be configured with a realm
+        (e.g. a JDBCRealm, DataSourceRealm, or UserDatabaseRealm) that
+        authenticates users and maps them to the 'user' and 'admin'
+        security roles declared below. Without such a realm configured,
+        authentication will fail closed and no requests will be served.
+    -->
+
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>All application resources</web-resource-name>
+            <url-pattern>/*</url-pattern>
+        </web-resource-collection>
+        <auth-constraint>
+            <role-name>user</role-name>
+            <role-name>admin</role-name>
+        </auth-constraint>
+    </security-constraint>
+
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>Administrative endpoints</web-resource-name>
+            <url-pattern>/files</url-pattern>
+            <url-pattern>/scripts</url-pattern>
+        </web-resource-collection>
+        <auth-constraint>
+            <role-name>admin</role-name>
+        </auth-constraint>
+    </security-constraint>
+
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>User management</web-resource-name>
+            <url-pattern>/users</url-pattern>
+        </web-resource-collection>
+        <auth-constraint>
+            <role-name>user</role-name>
+            <role-name>admin</role-name>
+        </auth-constraint>
+    </security-constraint>
+
+    <login-config>
+        <auth-method>BASIC</auth-method>
+        <realm-name>demo-java-security</realm-name>
+    </login-config>
+
+    <security-role>
+        <description>Standard authenticated application user</description>
+        <role-name>user</role-name>
+    </security-role>
+    <security-role>
+        <description>Administrative user permitted to manage files and run scripts</description>
+        <role-name>admin</role-name>
+    </security-role>
 </web-app>
