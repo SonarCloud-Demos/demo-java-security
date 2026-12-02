@@ -11,6 +11,8 @@ public class WebUtils {
 
     public void addCookie(HttpServletResponse response, String name, String value) {
         Cookie c = new Cookie(name, value);
+        c.setHttpOnly(true);
+        c.setSecure(true);
         response.addCookie(c);
     }
 
