@@ -36,14 +36,14 @@ public class Insecure {
     String query = "SELECT userid FROM users WHERE username = '" + user  + "'";
     Statement statement = connection.createStatement();
     ResultSet resultSet = statement.executeQuery(query);
-    return resultSet.getString(1);
+    return resultSet.next() ? resultSet.getString(1) : null;
   }
   
   public String hotspotSQL(Connection connection, String user) throws Exception {
     Statement statement = null;
     statement = connection.createStatement();
     ResultSet rs = statement.executeQuery("select userid from users WHERE username=" + user);
-    return rs.getString(1);
+    return rs.next() ? rs.getString(1) : null;
   }
 
   // --------------------------------------------------------------------------
