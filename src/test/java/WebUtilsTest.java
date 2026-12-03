@@ -6,12 +6,12 @@ import javax.net.SocketFactory;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.net.InetAddress;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -34,12 +34,39 @@ public class WebUtilsTest {
                 // nothing to close: no real connection is opened
             }
         };
-        SocketFactory socketFactory = mock(SocketFactory.class);
-        when(socketFactory.createSocket("10.40.1.1", 6667)).thenReturn(fakeSocket);
+        final String[] requestedHost = new String[1];
+        final int[] requestedPort = new int[1];
+        // Hand-written factory: mocking the JDK class javax.net.SocketFactory requires
+        // reflective access that JDK 17 module encapsulation forbids.
+        SocketFactory socketFactory = new SocketFactory() {
+            @Override
+            public Socket createSocket(String host, int port) {
+                requestedHost[0] = host;
+                requestedPort[0] = port;
+                return fakeSocket;
+            }
+
+            @Override
+            public Socket createSocket(String host, int port, InetAddress localHost, int localPort) {
+                throw new UnsupportedOperationException();
+            }
+
+            @Override
+            public Socket createSocket(InetAddress host, int port) {
+                throw new UnsupportedOperationException();
+            }
+
+            @Override
+            public Socket createSocket(InetAddress address, int port, InetAddress localAddress, int localPort) {
+                throw new UnsupportedOperationException();
+            }
+        };
 
         WebUtils.getSessionId(request, socketFactory);
 
-        verify(socketFactory).createSocket("10.40.1.1", 6667);
+        verify(request).getRequestedSessionId();
+        assertEquals("10.40.1.1", requestedHost[0]);
+        assertEquals(6667, requestedPort[0]);
         assertEquals("validSessionId", new String(written.toByteArray(), StandardCharsets.UTF_8));
     }
 
