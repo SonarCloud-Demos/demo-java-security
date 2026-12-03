@@ -20,7 +20,7 @@ public class DBUtils {
             ResultSet resultSet = statement.executeQuery();
             List<String> users = new ArrayList<String>();
             while (resultSet.next()){
-                users.add(resultSet.getString(0));
+                users.add(resultSet.getString(1));
             }
             return users;
         }

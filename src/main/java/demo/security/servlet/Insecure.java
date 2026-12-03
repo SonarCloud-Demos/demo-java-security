@@ -30,7 +30,7 @@ public class Insecure {
     try (PreparedStatement statement = connection.prepareStatement(query)) {
       statement.setString(1, user);
       ResultSet resultSet = statement.executeQuery();
-      return resultSet.getString(0);
+      return resultSet.next() ? resultSet.getString(1) : null;
     }
   }
   
