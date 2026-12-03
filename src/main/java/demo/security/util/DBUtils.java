@@ -26,14 +26,16 @@ public class DBUtils {
     }
 
     public List<String> findItem(String itemId) throws Exception {
-        String query = "SELECT item_id FROM items WHERE item_id = '" + itemId  + "'";
-        try (Statement statement = connection.createStatement();
-             ResultSet resultSet = statement.executeQuery(query)) {
-            List<String> items = new ArrayList<String>();
-            while (resultSet.next()){
-                items.add(resultSet.getString(1));
+        String query = "SELECT item_id FROM items WHERE item_id = ?";
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setString(1, itemId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                List<String> items = new ArrayList<String>();
+                while (resultSet.next()){
+                    items.add(resultSet.getString(1));
+                }
+                return items;
             }
-            return items;
         }
     }
 }
