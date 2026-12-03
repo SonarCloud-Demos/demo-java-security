@@ -30,9 +30,13 @@ public class Insecure {
     mapper.enableDefaultTyping();
     String val = mapper.readValue(obj, String.class);
     Path targetDirectory = createPrivateTempDirectory("app");
-    Path candidate = targetDirectory.resolve(obj).normalize();
-    if (candidate.startsWith(targetDirectory)) {
-      Files.exists(candidate);
+    try {
+      Path candidate = targetDirectory.resolve(obj).normalize();
+      if (candidate.startsWith(targetDirectory)) {
+        Files.exists(candidate);
+      }
+    } finally {
+      Files.deleteIfExists(targetDirectory);
     }
   }
 
