@@ -1,34 +1,48 @@
 import demo.security.util.WebUtils;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpSession;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 public class WebUtilsTest {
 
     @Test
-    public void getSessionId_withValidRequest() {
-        HttpServletRequest request = Mockito.mock(HttpServletRequest.class);
-        when(request.getRequestedSessionId()).thenReturn("validSessionId");
+    public void getSessionId_withExistingSession() {
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        HttpSession session = mock(HttpSession.class);
+        when(request.getSession(false)).thenReturn(session);
 
-        // WebUtils.getSessionId(request);
+        assertDoesNotThrow(() -> WebUtils.getSessionId(request));
+
+        verify(request).getSession(false);
+        verify(request, never()).getSession();
+        verify(request, never()).getSession(true);
+        verify(session, never()).getId();
     }
 
     @Test
-    public void getSessionId_withNullSessionId() {
-        HttpServletRequest request = Mockito.mock(HttpServletRequest.class);
-        when(request.getRequestedSessionId()).thenReturn(null);
+    public void getSessionId_withoutSession_doesNotCreateOne() {
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        when(request.getSession(false)).thenReturn(null);
 
-        // WebUtils.getSessionId(request);
+        assertDoesNotThrow(() -> WebUtils.getSessionId(request));
+
+        verify(request).getSession(false);
+        verify(request, never()).getSession();
+        verify(request, never()).getSession(true);
     }
 
     @Test
-    public void getSessionId_withIOException() {
-        HttpServletRequest request = Mockito.mock(HttpServletRequest.class);
-        when(request.getRequestedSessionId()).thenThrow(new RuntimeException());
+    public void getSessionId_propagatesRequestException() {
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        when(request.getSession(false)).thenThrow(new IllegalStateException());
 
-        assertThrows(RuntimeException.class, () -> WebUtils.getSessionId(request));
+        assertThrows(IllegalStateException.class, () -> WebUtils.getSessionId(request));
     }
 }
