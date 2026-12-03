@@ -1,18 +1,16 @@
 package demo.security.util;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.apache.commons.io.FileUtils;
 
 import javax.crypto.Cipher;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
-import javax.script.ScriptEngine;
-import javax.script.ScriptEngineManager;
 import javax.script.ScriptException;
-import java.io.File;
 import java.io.IOException;
-import java.io.UnsupportedEncodingException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.*;
 
@@ -29,19 +27,31 @@ public class Utils {
         }
     }
 
+    private static final Path BASE_DIR = Paths.get(System.getProperty("user.dir")).normalize();
+
     public static void deleteFile(String fileName) throws IOException {
-        File file = new File(fileName);
-        FileUtils.forceDelete(file);
+        if (fileName == null) {
+            throw new IOException("File name must not be null");
+        }
+        Path filePath = BASE_DIR.resolve(fileName).normalize();
+
+        if (!filePath.startsWith(BASE_DIR) || filePath.equals(BASE_DIR)) {
+            throw new IOException("Entry is outside of the target directory");
+        }
+
+        if (!Files.isRegularFile(filePath, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Only regular files may be deleted");
+        }
+
+        Files.delete(filePath);
     }
 
     public static void executeJs(String input) throws ScriptException {
-        ScriptEngineManager manager = new ScriptEngineManager();
-        ScriptEngine engine = manager.getEngineByName("JavaScript");
-        engine.eval(input);
+        throw new ScriptException("JavaScript execution is disabled for security reasons");
     }
 
-    public static void encrypt(byte[] key, byte[] ptxt) throws Exception {
-        byte[] nonce = "7cVgr5cbdCZV".getBytes("UTF-8");
+    public static void encrypt(byte[] key) throws GeneralSecurityException {
+        byte[] nonce = "7cVgr5cbdCZV".getBytes(StandardCharsets.UTF_8);
 
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
         SecretKeySpec keySpec = new SecretKeySpec(key, "AES");
