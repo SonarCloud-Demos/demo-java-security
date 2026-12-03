@@ -2,8 +2,10 @@ import demo.security.util.WebUtils;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import javax.servlet.http.HttpServletRequest;
+import java.io.IOException;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
 public class WebUtilsTest {
@@ -13,7 +15,8 @@ public class WebUtilsTest {
         HttpServletRequest request = Mockito.mock(HttpServletRequest.class);
         when(request.getRequestedSessionId()).thenReturn("validSessionId");
 
-        assertThrows(RuntimeException.class, () -> WebUtils.getSessionId(request));
+        RuntimeException ex = assertThrows(RuntimeException.class, () -> WebUtils.getSessionId(request));
+        assertTrue(ex.getCause() instanceof IOException);
     }
 
     @Test
