@@ -34,9 +34,10 @@ public class Insecure {
   public String taintedSQL(HttpServletRequest request, Connection connection) throws Exception {
     String user = request.getParameter("user");
     String query = "SELECT userid FROM users WHERE username = '" + user  + "'";
-    Statement statement = connection.createStatement();
-    ResultSet resultSet = statement.executeQuery(query);
-    return resultSet.getString(0);
+    try (Statement statement = connection.createStatement();
+         ResultSet resultSet = statement.executeQuery(query)) {
+      return resultSet.next() ? resultSet.getString(1) : null;
+    }
   }
   
   public String hotspotSQL(Connection connection, String user) throws Exception {
