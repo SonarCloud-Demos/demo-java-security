@@ -16,6 +16,7 @@ import java.io.UnsupportedEncodingException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.security.*;
+import java.util.regex.Pattern;
 
 public class Utils {
 
@@ -45,7 +46,13 @@ public class Utils {
         FileUtils.forceDelete(file);
     }
 
+    private static final Pattern SAFE_INPUT_PATTERN = Pattern.compile("^\\w+$");
+
     public static void executeJs(String input) throws ScriptException {
+        if (input == null || !SAFE_INPUT_PATTERN.matcher(input).matches()) {
+            throw new IllegalArgumentException("Invalid input");
+        }
+
         ScriptEngineManager manager = new ScriptEngineManager();
         ScriptEngine engine = manager.getEngineByName("JavaScript");
         Bindings bindings = engine.createBindings();
