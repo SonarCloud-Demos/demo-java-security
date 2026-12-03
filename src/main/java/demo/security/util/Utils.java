@@ -89,7 +89,7 @@ public class Utils {
     /**
      * Encrypts with AES-GCM using a fresh random nonce; returns nonce || ciphertext.
      */
-    public static byte[] encrypt(byte[] key, byte[] ptxt) throws Exception {
+    public static byte[] encrypt(byte[] key, byte[] ptxt) throws GeneralSecurityException {
         byte[] nonce = new byte[12];
         RANDOM.nextBytes(nonce);
 
