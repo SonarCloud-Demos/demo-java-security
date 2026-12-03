@@ -30,6 +30,7 @@ public class UserServlet extends HttpServlet {
             });
             out.close();
         } catch (Exception e) {
+            log("Failed to query users", e);
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
         }
 
@@ -72,6 +73,7 @@ public class UserServlet extends HttpServlet {
             });
             out.close();
         } catch (Exception e) {
+            log("Failed to query users for session", e);
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
         }
     }

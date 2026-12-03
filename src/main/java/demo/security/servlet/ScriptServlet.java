@@ -18,10 +18,11 @@ public class ScriptServlet extends HttpServlet {
             String data = request.getParameter("data");
             Utils.executeJs(data);
         } catch (ScriptException | RuntimeException e) {
+            log("Failed to execute script", e);
             try {
                 response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             } catch (IOException ex) {
-                // Unable to send error response
+                log("Unable to send error response", ex);
             }
         }
     }

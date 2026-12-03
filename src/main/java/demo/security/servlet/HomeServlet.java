@@ -26,6 +26,7 @@ public class HomeServlet extends HttpServlet {
             response.setContentType("text/html");
             writeResponse(response, name);
         } catch (IOException ex) {
+            log("Failed to write response", ex);
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
         }
     }
@@ -41,6 +42,7 @@ public class HomeServlet extends HttpServlet {
         try {
             doGet(request, response);
         } catch (ServletException | IOException e) {
+            log("Failed to handle POST request", e);
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
         }
     }

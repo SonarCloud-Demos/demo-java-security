@@ -17,6 +17,7 @@ public class FileServlet extends HttpServlet {
         try {
             Utils.deleteFile(data);
         } catch (IOException e) {
+            log("Failed to delete file", e);
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
         }
     }
