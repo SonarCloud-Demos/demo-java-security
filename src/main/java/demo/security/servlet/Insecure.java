@@ -2,14 +2,26 @@ package demo.security.servlet;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.FileSystem;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.nio.file.attribute.AclEntry;
+import java.nio.file.attribute.AclEntryFlag;
+import java.nio.file.attribute.AclEntryPermission;
+import java.nio.file.attribute.AclEntryType;
+import java.nio.file.attribute.FileAttribute;
+import java.nio.file.attribute.PosixFilePermissions;
+import java.nio.file.attribute.UserPrincipal;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.NoSuchAlgorithmException;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.List;
 
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
@@ -24,9 +36,36 @@ public class Insecure {
     ObjectMapper mapper = new ObjectMapper();
     mapper.enableDefaultTyping();
     String val = mapper.readValue(obj, String.class);
-    File tempDir = Files.createTempDirectory(Paths.get("."), "tempDir").toFile();
+    File tempDir = Files.createTempDirectory("tempDir", ownerOnlyAttribute()).toFile();
     tempDir.deleteOnExit();
     Files.exists(Paths.get("/tmp/", obj));
+  }
+
+  private static FileAttribute<?> ownerOnlyAttribute() throws IOException {
+    FileSystem fs = FileSystems.getDefault();
+    if (fs.supportedFileAttributeViews().contains("posix")) {
+      return PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------"));
+    }
+    UserPrincipal owner = fs.getUserPrincipalLookupService()
+        .lookupPrincipalByName(System.getProperty("user.name"));
+    AclEntry entry = AclEntry.newBuilder()
+        .setType(AclEntryType.ALLOW)
+        .setPrincipal(owner)
+        .setPermissions(EnumSet.allOf(AclEntryPermission.class))
+        .setFlags(AclEntryFlag.FILE_INHERIT, AclEntryFlag.DIRECTORY_INHERIT)
+        .build();
+    List<AclEntry> acl = Collections.singletonList(entry);
+    return new FileAttribute<List<AclEntry>>() {
+      @Override
+      public String name() {
+        return "acl:acl";
+      }
+
+      @Override
+      public List<AclEntry> value() {
+        return acl;
+      }
+    };
   }
 
   public String taintedSQL(HttpServletRequest request, Connection connection) throws Exception {
