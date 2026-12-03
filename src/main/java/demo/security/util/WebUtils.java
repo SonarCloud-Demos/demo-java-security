@@ -25,10 +25,12 @@ public class WebUtils {
             } catch (IOException e) {
                 throw new RuntimeException(e);
             } finally {
-                try {
-                    socket.close();
-                } catch (IOException e) {
-                    // TODO - Handle this
+                if (socket != null) {
+                    try {
+                        socket.close();
+                    } catch (IOException e) {
+                        // TODO - Handle this
+                    }
                 }
             }
         }
