@@ -40,10 +40,10 @@ public class Insecure {
   }
   
   public String hotspotSQL(Connection connection, String user) throws Exception {
-    Statement statement = null;
-    statement = connection.createStatement();
-    ResultSet rs = statement.executeQuery("select userid from users WHERE username=" + user);
-    return rs.getString(1);
+    try (Statement statement = connection.createStatement();
+         ResultSet rs = statement.executeQuery("select userid from users WHERE username=" + user)) {
+      return rs.next() ? rs.getString(1) : null;
+    }
   }
 
   // --------------------------------------------------------------------------
