@@ -1,7 +1,6 @@
 package demo.security.util;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.apache.commons.io.FileUtils;
 
 import javax.crypto.Cipher;
 import javax.crypto.spec.GCMParameterSpec;
@@ -10,6 +9,7 @@ import javax.script.ScriptException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.*;
@@ -35,11 +35,15 @@ public class Utils {
         }
         Path filePath = BASE_DIR.resolve(fileName).normalize();
 
-        if (!filePath.startsWith(BASE_DIR)) {
+        if (!filePath.startsWith(BASE_DIR) || filePath.equals(BASE_DIR)) {
             throw new IOException("Entry is outside of the target directory");
         }
 
-        FileUtils.forceDelete(filePath.toFile());
+        if (!Files.isRegularFile(filePath, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Only regular files may be deleted");
+        }
+
+        Files.delete(filePath);
     }
 
     public static void executeJs(String input) throws ScriptException {
