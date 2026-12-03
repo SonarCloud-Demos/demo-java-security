@@ -33,7 +33,15 @@ public class Utils {
         }
     }
 
-    private static final String TARGET_DIRECTORY = System.getProperty("user.dir") + File.separator;
+    private static final String TARGET_DIRECTORY;
+
+    static {
+        try {
+            TARGET_DIRECTORY = new File(System.getProperty("user.dir")).getCanonicalPath() + File.separator;
+        } catch (IOException e) {
+            throw new ExceptionInInitializerError(e);
+        }
+    }
 
     public static void deleteFile(String fileName) throws IOException {
         File file = new File(TARGET_DIRECTORY, fileName);
@@ -48,19 +56,40 @@ public class Utils {
 
     private static final Pattern SAFE_INPUT_PATTERN = Pattern.compile("^\\w+$");
 
-    public static void executeJs(String input) throws ScriptException {
+    /**
+     * Runs one of a fixed set of trusted scripts selected by name.
+     * User input is only used to choose a constant script and never reaches the script engine.
+     */
+    public static Object executeJs(String input) throws ScriptException {
         if (input == null || !SAFE_INPUT_PATTERN.matcher(input).matches()) {
             throw new IllegalArgumentException("Invalid input");
         }
 
+        final String script;
+        switch (input) {
+            case "version":
+                script = "'1.0'";
+                break;
+            case "timestamp":
+                script = "Date.now()";
+                break;
+            default:
+                throw new IllegalArgumentException("Unknown script");
+        }
+
         ScriptEngineManager manager = new ScriptEngineManager();
         ScriptEngine engine = manager.getEngineByName("JavaScript");
+        if (engine == null) {
+            throw new ScriptException("No JavaScript engine available");
+        }
         Bindings bindings = engine.createBindings();
-        bindings.put("input", input);
-        engine.eval("input", bindings);
+        return engine.eval(script, bindings);
     }
 
-    public static void encrypt(byte[] key, byte[] ptxt) throws Exception {
+    /**
+     * Encrypts with AES-GCM using a fresh random nonce; returns nonce || ciphertext.
+     */
+    public static byte[] encrypt(byte[] key, byte[] ptxt) throws Exception {
         byte[] nonce = new byte[12];
         RANDOM.nextBytes(nonce);
 
@@ -69,5 +98,11 @@ public class Utils {
         GCMParameterSpec gcmSpec = new GCMParameterSpec(128, nonce);
 
         cipher.init(Cipher.ENCRYPT_MODE, keySpec, gcmSpec);
+        byte[] ciphertext = cipher.doFinal(ptxt);
+
+        byte[] output = new byte[nonce.length + ciphertext.length];
+        System.arraycopy(nonce, 0, output, 0, nonce.length);
+        System.arraycopy(ciphertext, 0, output, nonce.length, ciphertext.length);
+        return output;
     }
 }
