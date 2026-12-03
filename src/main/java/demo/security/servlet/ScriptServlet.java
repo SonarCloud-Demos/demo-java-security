@@ -14,6 +14,10 @@ public class ScriptServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         String data = request.getParameter("data");
-        Utils.executeJs(data);
+        try {
+            Utils.executeJs(data);
+        } catch (UnsupportedOperationException e) {
+            response.setStatus(HttpServletResponse.SC_NOT_IMPLEMENTED);
+        }
     }
 }
