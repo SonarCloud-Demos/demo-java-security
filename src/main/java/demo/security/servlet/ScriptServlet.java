@@ -17,6 +17,8 @@ public class ScriptServlet extends HttpServlet {
         String data = request.getParameter("data");
         try {
             Utils.executeJs(data);
+        } catch (IllegalArgumentException e) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
         } catch (ScriptException e) {
             throw new RuntimeException(e);
         }
