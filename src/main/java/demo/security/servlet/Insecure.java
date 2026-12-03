@@ -37,8 +37,9 @@ public class Insecure {
     String query = "SELECT userid FROM users WHERE username = ?";
     try (PreparedStatement statement = connection.prepareStatement(query)) {
       statement.setString(1, user);
-      ResultSet resultSet = statement.executeQuery();
-      return resultSet.getString(0);
+      try (ResultSet resultSet = statement.executeQuery()) {
+        return resultSet.next() ? resultSet.getString(1) : null;
+      }
     }
   }
   
