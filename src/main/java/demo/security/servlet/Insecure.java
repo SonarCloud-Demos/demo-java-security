@@ -17,10 +17,15 @@ public class Insecure {
     String obj = request.getParameter("data");
     ObjectMapper mapper = new ObjectMapper();
     String val = mapper.readValue(obj, String.class);
-    Path secureDir = Path.of("/mySecureDirectory");
+    Path secureDir = Path.of(System.getProperty("app.secure.tmpdir", "/mySecureDirectory"));
+    Files.createDirectories(secureDir);
     Path tempDir = Files.createTempDirectory(secureDir, "myapp-");
-    String sanitized = obj.replaceAll("[^a-zA-Z0-9._-]", "");
-    Files.exists(tempDir.resolve(sanitized));
+    try {
+      String sanitized = obj.replaceAll("[^a-zA-Z0-9._-]", "");
+      Files.exists(tempDir.resolve(sanitized));
+    } finally {
+      Files.deleteIfExists(tempDir);
+    }
   }
 
   public String taintedSQL(HttpServletRequest request, Connection connection) throws Exception {
@@ -28,8 +33,9 @@ public class Insecure {
     String query = "SELECT userid FROM users WHERE username = ?";
     try (PreparedStatement statement = connection.prepareStatement(query)) {
       statement.setString(1, user);
-      ResultSet resultSet = statement.executeQuery();
-      return resultSet.getString(0);
+      try (ResultSet resultSet = statement.executeQuery()) {
+        return resultSet.next() ? resultSet.getString(1) : null;
+      }
     }
   }
   
@@ -37,8 +43,9 @@ public class Insecure {
     String query = "select userid from users WHERE username=?";
     try (PreparedStatement statement = connection.prepareStatement(query)) {
       statement.setString(1, user);
-      ResultSet rs = statement.executeQuery();
-      return rs.getString(0);
+      try (ResultSet rs = statement.executeQuery()) {
+        return rs.next() ? rs.getString(1) : null;
+      }
     }
   }
 
