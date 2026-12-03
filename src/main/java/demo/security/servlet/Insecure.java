@@ -24,7 +24,8 @@ public class Insecure {
     ObjectMapper mapper = new ObjectMapper();
     mapper.enableDefaultTyping();
     String val = mapper.readValue(obj, String.class);
-    Path tempDir = Files.createTempDirectory(Paths.get("/secure"), "");
+    Path secureParent = Files.createDirectories(Paths.get(System.getProperty("user.home"), ".app-tmp"));
+    Path tempDir = Files.createTempDirectory(secureParent, "");
     tempDir.toFile().deleteOnExit();
     Files.exists(Paths.get("/tmp/", obj));
   }
