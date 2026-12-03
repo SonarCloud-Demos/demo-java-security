@@ -3,6 +3,7 @@ package demo.security.util;
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
 import java.io.IOException;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
@@ -15,7 +16,8 @@ public class WebUtils {
     }
 
     public static void getSessionId(HttpServletRequest request){
-        String sessionId = request.getSession().getId();
+        HttpSession session = request.getSession(false);
+        String sessionId = session != null ? session.getId() : null;
         if (sessionId != null){
             String ip = "10.40.1.1";
             Socket socket = null;
