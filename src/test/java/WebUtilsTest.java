@@ -1,33 +1,36 @@
 import demo.security.util.WebUtils;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpSession;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 public class WebUtilsTest {
 
     @Test
     public void getSessionId_withValidRequest() {
-        HttpServletRequest request = Mockito.mock(HttpServletRequest.class);
-        when(request.getRequestedSessionId()).thenReturn("validSessionId");
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        HttpSession session = mock(HttpSession.class);
+        when(session.getId()).thenReturn("validSessionId");
+        when(request.getSession(false)).thenReturn(session);
 
         // WebUtils.getSessionId(request);
     }
 
     @Test
     public void getSessionId_withNullSessionId() {
-        HttpServletRequest request = Mockito.mock(HttpServletRequest.class);
-        when(request.getRequestedSessionId()).thenReturn(null);
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        when(request.getSession(false)).thenReturn(null);
 
-        // WebUtils.getSessionId(request);
+        WebUtils.getSessionId(request);
     }
 
     @Test
     public void getSessionId_withIOException() {
-        HttpServletRequest request = Mockito.mock(HttpServletRequest.class);
-        when(request.getRequestedSessionId()).thenThrow(new RuntimeException());
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        when(request.getSession(false)).thenThrow(new RuntimeException());
 
         assertThrows(RuntimeException.class, () -> WebUtils.getSessionId(request));
     }
