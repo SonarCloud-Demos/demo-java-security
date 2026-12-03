@@ -1,9 +1,12 @@
 package demo.security.servlet;
 
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
-import java.nio.file.Paths;
+import java.nio.file.Path;
+import java.nio.file.attribute.FileAttribute;
+import java.nio.file.attribute.PosixFilePermission;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.NoSuchAlgorithmException;
@@ -11,6 +14,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
+import java.util.Set;
 
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
@@ -25,13 +29,20 @@ public class Insecure {
     ObjectMapper mapper = new ObjectMapper();
     mapper.enableDefaultTyping();
     String val = mapper.readValue(obj, String.class);
-    Files.createTempDirectory(Paths.get("/mySecureDirectory"), "");
-    String targetDirectory = "/mySecureDirectory/";
-    File file = new File(targetDirectory, obj);
-    String canonicalPath = file.getCanonicalPath();
-    if (canonicalPath.startsWith(targetDirectory)) {
-      Files.exists(file.toPath());
+    Path targetDirectory = createPrivateTempDirectory("app");
+    Path candidate = targetDirectory.resolve(obj).normalize();
+    if (candidate.startsWith(targetDirectory)) {
+      Files.exists(candidate);
     }
+  }
+
+  private static Path createPrivateTempDirectory(String prefix) throws IOException {
+    if (!FileSystems.getDefault().supportedFileAttributeViews().contains("posix")) {
+      throw new IOException("Owner-only temporary directories require a POSIX file system");
+    }
+    FileAttribute<Set<PosixFilePermission>> attr =
+        PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------"));
+    return Files.createTempDirectory(prefix, attr);
   }
 
   public String taintedSQL(HttpServletRequest request, Connection connection) throws Exception {
@@ -40,7 +51,7 @@ public class Insecure {
     try (PreparedStatement statement = connection.prepareStatement(query)) {
       statement.setString(1, user);
       ResultSet resultSet = statement.executeQuery();
-      return resultSet.getString(0);
+      return resultSet.next() ? resultSet.getString(1) : null;
     }
   }
   
