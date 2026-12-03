@@ -26,7 +26,7 @@ public class HomeServlet extends HttpServlet {
             String name = request.getParameter("name").trim();
             response.setContentType("text/html");
             writeResponse(response, name);
-        } catch (ServletException | IOException e) {
+        } catch (IOException e) {
             try {
                 response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             } catch (IOException ex) {
