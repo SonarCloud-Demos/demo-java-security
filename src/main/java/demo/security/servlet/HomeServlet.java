@@ -25,7 +25,10 @@ public class HomeServlet extends HttpServlet {
             response.setContentType("text/html");
             writeResponse(response, name);
         } catch (IOException ex) {
-            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            getServletContext().log("Failed to write HomeServlet response", ex);
+            if (!response.isCommitted()) {
+                response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            }
         }
     }
     
