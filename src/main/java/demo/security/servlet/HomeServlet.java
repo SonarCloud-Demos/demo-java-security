@@ -20,9 +20,16 @@ public class HomeServlet extends HttpServlet {
 
     protected void doGet(HttpServletRequest request,
                          HttpServletResponse response) throws ServletException, IOException {
-        String name = request.getParameter("name").trim();
-        response.setContentType("text/html");
-        writeResponse(response, name);
+        try {
+            String name = request.getParameter("name").trim();
+            response.setContentType("text/html");
+            writeResponse(response, name);
+        } catch (IOException ex) {
+            getServletContext().log("Failed to write HomeServlet response", ex);
+            if (!response.isCommitted()) {
+                response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            }
+        }
     }
     
     protected void writeResponse(HttpServletResponse response, String name) throws IOException {
