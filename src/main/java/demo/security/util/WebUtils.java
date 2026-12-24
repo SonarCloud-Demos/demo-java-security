@@ -11,6 +11,10 @@ public class WebUtils {
 
     public void addCookie(HttpServletResponse response, String name, String value) {
         Cookie c = new Cookie(name, value);
+        // Prevent client-side script access (session/cookie theft) and
+        // ensure the cookie is only sent over HTTPS.
+        c.setHttpOnly(true);
+        c.setSecure(true);
         response.addCookie(c);
     }
 
