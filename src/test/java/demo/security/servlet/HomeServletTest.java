@@ -49,7 +49,8 @@ public class HomeServletTest {
         String body = stringWriter.toString();
 
         assertFalse("response must not contain raw <script> tag", body.contains("<script>"));
-        assertFalse("response must not contain raw double quote from input", body.contains("</script>\""));
+        assertFalse("response must not contain a raw double quote", body.contains("\""));
+        assertFalse("response must not contain a raw apostrophe", body.contains("'"));
         assertTrue("response must contain HTML-encoded payload",
                 body.contains("&lt;script&gt;alert(document.cookie)&lt;/script&gt;&quot;&#x27;&amp;"));
 
